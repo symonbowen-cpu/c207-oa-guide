@@ -133,6 +133,73 @@ function resetSectionProgress(sectionId) {
 
 
 
+
+// Full course concepts for all sections (OA-style concept mastery)
+const CONCEPTS = {
+  1: [
+    { name: "Descriptive Analytics", keys: ["Summarizes what has happened.", "Uses historical data (averages, charts, dashboards).", "Answers 'What happened?'"] },
+    { name: "Predictive Analytics", keys: ["Forecasts what is likely to happen.", "Uses statistical models, regression, time series.", "Answers 'What will happen?'"] },
+    { name: "Prescriptive Analytics", keys: ["Recommends the best action.", "Uses optimization, simulation, decision trees under constraints.", "Answers 'What should we do?'"] },
+    { name: "Systematic Error", keys: ["Consistent bias in measurement.", "Caused by faulty equipment, poor calibration, or process bias.", "Does not cancel out with more data."] },
+    { name: "Random Error", keys: ["Unpredictable fluctuation.", "Caused by chance variation.", "Tends to average out with larger samples."] },
+    { name: "Omission / Coverage Bias", keys: ["Certain groups or data are missing.", "Example: survey only in English excludes non-English speakers."] },
+    { name: "Measurement Bias", keys: ["The way data is collected systematically distorts results.", "Example: non-representative sample for a national test."] },
+    { name: "NOIR Levels of Measurement", keys: ["Nominal: categories with no order (car type, color).", "Ordinal: ranked order but unequal intervals (rankings, medals).", "Interval: equal intervals, no true zero (Celsius, dress sizes).", "Ratio: equal intervals + true zero (miles, money, counts)."] },
+    { name: "Experimental Study", keys: ["Researcher assigns treatments (ideally randomly).", "Measures a response variable.", "Can support causal claims when well designed."] },
+    { name: "Observational / Cohort Study", keys: ["Researcher does not assign treatments.", "Follows groups over time or compares existing groups.", "Association only — cannot prove causation."] },
+    { name: "Double-Blind", keys: ["Neither participants nor researchers know the treatment assignment.", "Reduces expectancy and observer bias."] },
+    { name: "Association vs Causation", keys: ["Correlation / association does not prove one variable causes the other.", "Look for confounders, reverse causality, or omitted variables."] }
+  ],
+  2: [
+    { name: "Monte Carlo Simulation", keys: ["Repeatedly samples from probability distributions.", "Produces a distribution of possible outcomes.", "Useful for understanding risk and range of results."] },
+    { name: "Decision Tree & Expected Value", keys: ["EV = Σ (probability × payoff) at chance nodes.", "Choose the branch with the highest expected value.", "EVPI = maximum worth of perfect information."] },
+    { name: "Linear Programming", keys: ["Optimizes a linear objective (max profit, min cost).", "Subject to linear constraints (resources, capacity)."] },
+    { name: "Break-Even Analysis", keys: ["Volume where total revenue = total cost.", "Break-even units = Fixed costs / (Price − Variable cost)."] },
+    { name: "Crossover Analysis", keys: ["Finds the volume where two alternatives have equal total cost.", "Above that volume one alternative becomes cheaper."] },
+    { name: "Cluster Analysis", keys: ["Unsupervised grouping of similar observations.", "Descriptive only — does not prove causation or optimal number of clusters."] },
+    { name: "Hypothesis Testing (p-value)", keys: ["p-value < α → reject null hypothesis.", "Does not 'accept' the null; only fail to reject."] },
+    { name: "t-test", keys: ["Compares means.", "Paired t-test: same subjects before/after.", "Independent samples t-test: two different groups.", "Used when population SD is unknown and n is moderate."] },
+    { name: "ANOVA", keys: ["Compares means of three or more groups.", "Uses F-statistic.", "Post-hoc tests identify which pairs differ if overall ANOVA is significant."] },
+    { name: "Chi-square", keys: ["Tests association between categorical variables.", "Compares observed vs expected frequencies.", "df = (rows−1)×(columns−1) for contingency tables."] },
+    { name: "OLS / Multiple Regression", keys: ["Models continuous dependent variable.", "R² = proportion of variance explained.", "Adjusted R² penalizes extra predictors.", "p-value on coefficient tests significance.", "Correlation ≠ causation."] },
+    { name: "Logistic Regression", keys: ["Predicts binary (0/1) outcomes.", "Coefficients are in log-odds.", "Odds multiplier = e^coefficient."] },
+    { name: "Time Series", keys: ["Data ordered by time.", "Components: trend, seasonality, cyclical, irregular."] }
+  ],
+  3: [
+    { name: "Empirical Rule (68-95-99.7)", keys: ["For normal distributions:", "≈68% within ±1 SD", "≈95% within ±2 SD", "≈99.7% within ±3 SD"] },
+    { name: "z-score", keys: ["z = (x − μ) / σ", "Standardizes a value relative to the mean and SD.", "z-scores follow a standard normal distribution (mean 0, SD 1)."] },
+    { name: "Mean vs Median vs Mode", keys: ["Mean: sensitive to outliers.", "Median: robust to outliers (best for skewed data).", "Mode: most frequent value."] },
+    { name: "Variance / Standard Deviation", keys: ["Measure of spread around the mean.", "Higher SD = more risk or inconsistency for the same mean return."] },
+    { name: "Bayes' Theorem", keys: ["Updates probability given new evidence.", "P(A|B) = [P(B|A) × P(A)] / P(B)"] },
+    { name: "Multiplication Rule", keys: ["For independent events: P(A and B) = P(A) × P(B)."] },
+    { name: "Robust Statistics", keys: ["Median, mode, and IQR are resistant to outliers.", "Mean, variance, and range are sensitive to outliers."] }
+  ],
+  4: [
+    { name: "Run Chart vs Control Chart", keys: ["Run chart: plots data over time to show trends or patterns.", "Control chart: adds statistical control limits (UCL/LCL) to distinguish common-cause vs special-cause variation.", "Key distinction: control charts have limits and rules for non-random patterns."] },
+    { name: "Common-Cause vs Special-Cause Variation", keys: ["Common cause: inherent, stable process variation (points inside limits, random pattern).", "Special cause: unusual variation that requires investigation (points outside limits or non-random runs)."] },
+    { name: "DMAIC", keys: ["Define → Measure → Analyze → Improve → Control.", "Improve phase is where solutions are designed and piloted."] },
+    { name: "PDCA", keys: ["Plan → Do → Check → Act.", "Check evaluates whether the change worked."] },
+    { name: "Seven Basic Quality Tools", keys: ["Check sheet: organized data collection.", "Pareto chart: vital few causes (80/20).", "Histogram: distribution shape.", "Scatter diagram: relationship between two variables.", "Flowchart: process steps and decision points.", "Cause-and-effect (fishbone): root causes.", "Control chart: process stability over time."] },
+    { name: "QA vs QC", keys: ["Quality Assurance (QA): preventive — builds quality into the process.", "Quality Control (QC): detective — inspects outputs for defects."] },
+    { name: "Lean vs Six Sigma", keys: ["Lean: eliminate waste and improve flow.", "Six Sigma: reduce variation and defects (target 3.4 DPMO).", "Lean Six Sigma combines both."] },
+    { name: "SIPOC", keys: ["Suppliers → Inputs → Process → Outputs → Customers.", "Outputs define what value is delivered to the customer."] }
+  ],
+  5: [
+    { name: "Simple Index Number", keys: ["Index = (Current value / Base-period value) × 100.", "100 = same as base; >100 = increase; <100 = decrease."] },
+    { name: "Results-Based Management (RBM)", keys: ["Focuses on outcomes rather than just activities.", "Links resources and accountability to measurable results."] },
+    { name: "Incidence vs Prevalence", keys: ["Incidence: new cases in a time period (risk / prevention focus).", "Prevalence: existing cases at a point in time (burden of care)."] },
+    { name: "Adjusted Metrics / Indices", keys: ["Used to make fairer comparisons by accounting for confounders (e.g., socioeconomic status)."] }
+  ],
+  6: [
+    { name: "Balanced Scorecard (BSC)", keys: ["Four perspectives: Financial, Customer, Internal Process, Learning & Growth.", "Leading indicators (learning/growth, process) often predict future lagging results (financial)."] },
+    { name: "SMART Goals", keys: ["Specific, Measurable, Achievable, Relevant, Time-bound."] },
+    { name: "Net Promoter Score (NPS)", keys: ["NPS = % Promoters − % Detractors.", "Negative NPS means more detractors than promoters."] },
+    { name: "Leading vs Lagging Indicators", keys: ["Leading: predictive (pipeline, training hours).", "Lagging: outcome (revenue, defect rate).", "Dashboards combine both for early warning and accountability."] },
+    { name: "Flexible Budget / Variance Analysis", keys: ["Adjusts the budget for actual volume so remaining variance reflects efficiency or price, not volume."] },
+    { name: "KPI Characteristics", keys: ["Aligned with strategy.", "Timely and actionable.", "Quantifiable."] }
+  ]
+};
+
 // App state and UI
 let currentView = "home";
 let currentSection = 0;
@@ -176,12 +243,12 @@ function render() {
     <button class="${currentView==='home'?'on':''}" onclick="setView('home')"><b>Home</b>Overview</button>
     <button class="${currentView==='sections'?'on':''}" onclick="setView('sections')"><b>Sections</b>Study</button>
     <button class="${currentView==='quiz'?'on':''}" onclick="setView('quiz')"><b>Quiz</b>Practice</button>
-    <button class="${currentView==='tools'?'on':''}" onclick="setView('tools')"><b>Tools</b>Section 2</button>
+    <button class="${currentView==='concepts'?'on':''}" onclick="setView('concepts')"><b>Concepts</b>All Sections</button>
   `;
   if (currentView === "home") renderHome();
   else if (currentView === "sections") renderSections();
   else if (currentView === "quiz") renderQuiz();
-  else if (currentView === "tools") renderTools();
+  else if (currentView === "concepts") renderConcepts();
 }
 
 function setView(v) { currentView = v; currentSection = 0; currentQ = 0; answered = false; selected = null; render(); }
@@ -389,6 +456,27 @@ function resetThisSection() {
     selected = null;
     renderSectionQuiz();
   }
+}
+
+
+function renderConcepts() {
+  let html = `<div class="kicker">Course Concepts</div><h1>Understand the Material</h1><div class="goldline"></div>
+    <p class="small">Clear definitions and key distinctions for every section. Focus on the differences the OA tests (e.g., run chart vs control chart).</p>`;
+  const titles = {
+    1: "Section 1: Quantitative Analysis",
+    2: "Section 2: Statistical Tools",
+    3: "Section 3: Statistics as a Managerial Tool",
+    4: "Section 4: Quality Metrics & Tools",
+    5: "Section 5: Real-World Decisions",
+    6: "Section 6: Performance Measurement"
+  };
+  for (let id = 1; id <= 6; id++) {
+    html += `<h2>${titles[id]}</h2>`;
+    (CONCEPTS[id] || []).forEach(c => {
+      html += `<div class="card"><h3>${c.name}</h3><ul>${c.keys.map(k => `<li>${k}</li>`).join("")}</ul></div>`;
+    });
+  }
+  document.getElementById("app").innerHTML = html;
 }
 
 // Init
