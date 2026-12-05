@@ -1,4 +1,4 @@
-const CACHE = "c207-oa-v4";
+const CACHE = "c207-oa-v5";
 const ASSETS = ["./index.html", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", e => {
